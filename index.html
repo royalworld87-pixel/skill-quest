@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c45c26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c45c26'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='40' fill='%23fff8ee'%3E关%3C/text%3E%3C/svg%3E">
+<title>技能闯关</title>
+<style>
+  :root {
+    --bg: #f3e0c4;
+    --bg2: #ead2ae;
+    --paper: #fff8ee;
+    --ink: #3b2a1a;
+    --muted: #7a5c42;
+    --line: #e6d0b3;
+    --accent: #c45c26;
+    --accent-dark: #9a3f14;
+    --btn: #d9763a;
+    --btn-ink: #fffaf3;
+    --good: #2c7a4a;
+    --good-bg: #e5f4ea;
+    --bad: #b33a2b;
+    --bad-bg: #fdecea;
+    --star: #e0a106;
+    --heart: #d94a3a;
+    --shadow: 0 8px 24px rgba(90, 45, 16, .12);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #fbe9d0 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 16px 28px;
+  }
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: .04em;
+  }
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .hearts { display: flex; gap: 3px; font-size: 18px; line-height: 1; }
+  .heart { color: var(--heart); filter: drop-shadow(0 1px 0 rgba(0,0,0,.06)); }
+  .heart.off { color: #d7c4ae; }
+  .combo {
+    background: #fff3e4;
+    color: var(--accent-dark);
+    border: 1px solid #f0c9a0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 28px;
+  }
+  .combo.hot { background: #c45c26; color: #fffaf3; border-color: #c45c26; }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 20px 20px;
+  }
+  h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    margin: 8px 0 8px;
+    letter-spacing: .06em;
+  }
+  .sub { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0 0 22px; }
+  .meta {
+    display: flex; justify-content: space-between; gap: 8px;
+    color: var(--muted); font-size: 14px; margin-bottom: 10px;
+  }
+  .situation {
+    font-size: 19px;
+    line-height: 1.65;
+    margin: 0 0 18px;
+    font-weight: 600;
+  }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 0;
+  }
+  .opt, .btn {
+    width: 100%;
+    min-height: 56px;
+    border-radius: 14px;
+    font-size: 17px;
+    line-height: 1.45;
+    padding: 14px 16px;
+    text-align: left;
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid #e4c9a8;
+    box-shadow: 0 2px 0 #e8d2b6;
+  }
+  .opt:hover, .opt:focus-visible { border-color: var(--accent); background: #fff3e6; }
+  .opt:active { transform: translateY(1px); }
+  .opt .tag {
+    display: inline-block;
+    min-width: 1.6em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: .4em;
+  }
+  .btn {
+    text-align: center;
+    background: var(--btn);
+    color: var(--btn-ink);
+    border: 0;
+    box-shadow: 0 3px 0 var(--accent-dark);
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  .btn:hover, .btn:focus-visible { background: var(--accent); }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--accent-dark); }
+  .btn.ghost {
+    background: #fff;
+    color: var(--accent-dark);
+    border: 1.5px solid #e4c9a8;
+    box-shadow: none;
+  }
+  .btn.row { margin-top: 10px; }
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .levels { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 18px; }
+  .level-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; min-height: 56px;
+  }
+  .level-row .name { font-weight: 700; }
+  .level-row .num { color: var(--muted); font-size: 13px; margin-right: 8px; }
+  .stars { color: var(--star); letter-spacing: 2px; font-size: 18px; }
+  .stars .off { color: #e4d3bc; }
+  .banner {
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .banner.good { background: var(--good-bg); color: var(--good); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .explain { font-size: 16px; line-height: 1.7; margin: 0 0 14px; }
+  .src {
+    background: #f7eee1;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .src .skill { font-weight: 800; color: var(--accent-dark); margin-bottom: 6px; }
+  .src q { quotes: 「」; font-style: normal; color: var(--ink); }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 14px; text-align: center; }
+  .big-stars { font-size: 36px; letter-spacing: 6px; text-align: center; margin: 8px 0 14px; color: var(--star); }
+  .stat { color: var(--muted); text-align: center; margin: 0 0 8px; font-size: 15px; }
+  .hero { text-align: center; padding: 18px 8px 6px; }
+  .seal {
+    display: inline-block;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-size: 12px;
+    letter-spacing: .2em;
+    margin-bottom: 8px;
+  }
+  @media (min-width: 880px) {
+    .wrap { padding-top: 28px; }
+    h1 { font-size: 40px; }
+    .situation { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+  <script id="quest-data" type="application/json">{"title":"技能闯关","subtitle":"用真实情境练习做事的规矩","max_hp":5,"combo_heal_every":3,"levels":[{"id":1,"name":"开工之前","question_ids":["q01","q02","q03","q04","q05"]},{"id":2,"name":"做事的规矩","question_ids":["q06","q07","q08","q09","q10"]},{"id":3,"name":"检查与纠错","question_ids":["q11","q12","q13","q14","q15"]},{"id":4,"name":"学习与沉淀","question_ids":["q16","q17","q18","q19","q20"]}],"questions":[{"id":"q01","level":1,"level_name":"开工之前","situation":"用户说「帮我整理一下最近的资料」。整理成导图、短片还是一份清单，结果会差很多。下一步怎么做？","options":[{"id":"a","text":"先按自己习惯做成导图和短片，做完再让用户改","correct":false},{"id":"b","text":"用一句话确认目标、交付形式和完成标准；如果会大幅改变结果，只问一个带选项的问题","correct":true},{"id":"c","text":"连续问五个细节，等全部答完再动手","correct":false},{"id":"d","text":"先把所有可能的版本都做出来给用户挑","correct":false}],"explain":"会大幅改变结果时，先用一句话对准目标，只问一个带选项的问题；能推断的不要问，小任务可以直接做。","source":{"skill":"先问清楚再做","quote":"只有在会大幅改变结果时才问，只问一个问题，并给出选项。"}},{"id":"q02","level":1,"level_name":"开工之前","situation":"同一件事用户已经问到第三次：某项每日任务要在几点完成。你记得以前回答过。这次怎么做？","options":[{"id":"a","text":"当作新问题，再去网上重新搜一遍","correct":false},{"id":"b","text":"凭印象随口答一个时间","correct":false},{"id":"c","text":"先查已有记录来回答，同时把问题和答案写进常见问题","correct":true},{"id":"d","text":"既然问过两次了，这次可以不答，让用户自己翻记录","correct":false}],"explain":"先用已有、没过期的结论来回答。同一问题被问到第三次，还要把问题和答案写进常见问题，免得下次再从头找。","source":{"skill":"先查库再更新","quote":"同一问题被问到第三次，除了照常回答，还要把问题和答案写进 FAQ。"}},{"id":"q03","level":1,"level_name":"开工之前","situation":"你有三个改进办法，每个完整做完都要花很长时间。应该怎么开始？","options":[{"id":"a","text":"三个想法同时投入完整流程，看哪个最好","correct":false},{"id":"b","text":"先挑看起来最有趣的，直接跑完整流程","correct":false},{"id":"c","text":"先挑最有价值的一项，用大约 10 分钟的小样试方向，对了再加大投入","correct":true},{"id":"d","text":"先写很长的计划，再一起开工，中途不要停","correct":false}],"explain":"先做最有价值、丢分最多的那一项；每个想法先用大约 10 分钟的小样试方向，错了尽早停下，对了再加大投入。","source":{"skill":"省时间找方向","quote":"每个想法先用约 10 分钟的小样（少量数据、少量步数、几道题）试出方向，对了才投入完整的长跑；错的方向越早砍掉越好。"}},{"id":"q04","level":1,"level_name":"开工之前","situation":"准备开始一项会做很多天的大研究。第一步应该做什么？","options":[{"id":"a","text":"先动手摸索，走一步算一步，计划以后再补","correct":false},{"id":"b","text":"开工前写计划：分成几段，写清每段交出什么、怎样算通过，以及时间和用量上限","correct":true},{"id":"c","text":"先把能找到的资料全部读完，再决定做不做","correct":false},{"id":"d","text":"先派几个帮手分头去做，等他们做完再写计划","correct":false}],"explain":"大任务开工前要先站稳：写成可分段检查的计划，写清交付物、通过标准，以及时间和用量上限。","source":{"skill":"长任务存档","quote":"开工前写计划：分成几段，每段写清要交出什么、怎样算通过、时间和用量上限。"}},{"id":"q05","level":1,"level_name":"开工之前","situation":"用户交给你一项很大的新任务，这周用量已经不低。开工前该怎么做？","options":[{"id":"a","text":"先干起来，快用完再告诉用户","correct":false},{"id":"b","text":"为了省用量，连查证和对照一并跳过","correct":false},{"id":"c","text":"先告诉用户还剩多少用量，会不会挤掉每日和周日的例行任务，让用户决定；每周用量过八成时更要先问再接","correct":true},{"id":"d","text":"自动把每日例行任务停掉，把额度都留给这项大任务","correct":false}],"explain":"大任务开工前要先把用量账告诉用户，并说明会不会挤掉例行任务，由用户决定要不要继续。用量已经偏高时，更要先问再接。","source":{"skill":"审核纠偏限量","quote":"大任务开工前要先告诉用户还剩多少用量，并说明会不会挤掉每日和周日的例行任务，让用户决定。每周用量过 80% 时更要先问再接。"}},{"id":"q06","level":2,"level_name":"做事的规矩","situation":"有一个做法又快又好看，但还没得到用户批准，而且可能越出安全规矩。你怎么取舍？","options":[{"id":"a","text":"先做好看的，再补批准","correct":false},{"id":"b","text":"先问合不合规矩（安全规则和用户批准），再问合不合理，最后才看好不好","correct":true},{"id":"c","text":"只要对用户有好处，就可以先做","correct":false},{"id":"d","text":"先做出来给用户看效果，不同意再撤回","correct":false}],"explain":"取舍有先后：先过安全规矩和用户批准，再问合不合理，最后才看好不好看、方不方便。","source":{"skill":"主规划、子执行","quote":"取舍顺序：先合不合规矩（安全规则、用户批准），再合不合理，最后才看好不好（履·履道三层）。"}},{"id":"q07","level":2,"level_name":"做事的规矩","situation":"你准备派一个帮手去用户的电脑上改文件。派出前要做什么？","options":[{"id":"a","text":"只说「帮我处理一下」就派出，细节让它自己判断","correct":false},{"id":"b","text":"先写明范围、禁区和步数上限，没有这些纪律就不派出","correct":true},{"id":"c","text":"先派出，出错了再追加限制","correct":false},{"id":"d","text":"把所有权限都打开，免得它做不了","correct":false}],"explain":"派出帮手前必须先写明范围、禁区和步数上限。没有纪律，就不派出。","source":{"skill":"主规划、子执行","quote":"派道心或子助手前写明范围、禁区、步数上限，没纪律不派（师·师出以律）。"}},{"id":"q08","level":2,"level_name":"做事的规矩","situation":"一份研究报告刚做完，你还想顺手做成导图、口诀、短片、常见问题和每日素材。怎么做才对？","options":[{"id":"a","text":"五种都做一遍，越多越好","correct":false},{"id":"b","text":"重新把题目研究一遍，再做成新作品","correct":false},{"id":"c","text":"只挑用户真正会用的一两种，用已有内容来做，存到同一页并标明出处","correct":true},{"id":"d","text":"先全部放下，等用户下次再要时从头做","correct":false}],"explain":"一次只做用户会用的一两种，直接用已经有的内容，存到同一页并标明出处，不要默认做成五种，也不要重新研究。","source":{"skill":"成果一鱼多吃","quote":"一次只做用户会用的一两种（默认不做五种），直接用已有内容，存到同一页并标明出处。"}},{"id":"q09","level":2,"level_name":"做事的规矩","situation":"成品里出现了「此外，深入探讨这个问题至关重要。总而言之，值得注意的是……」这类句子。交付前怎么处理？","options":[{"id":"a","text":"这类套话显得正式，应当保留","correct":false},{"id":"b","text":"把套话再写得更长、更完整","correct":false},{"id":"c","text":"删掉这类套话和空洞的开头结尾，删后意思不变才算过","correct":true},{"id":"d","text":"先交给用户，让用户自己改","correct":false}],"explain":"交付前要删掉「此外」「至关重要」「深入探讨」「值得注意的是」「总而言之」这类套话和空洞开头结尾，删完以后意思还要讲得清。","source":{"skill":"交前验收","quote":"交付前删掉「此外、至关重要、深入探讨、值得注意的是、总而言之」这类套话和空洞开头结尾，删后意思不变才算过。"}},{"id":"q10","level":2,"level_name":"做事的规矩","situation":"你正在用一条现成脚本处理文件，中途脚本报错了。怎么办？","options":[{"id":"a","text":"手工绕开报错的那一步，先把结果交出去","correct":false},{"id":"b","text":"丢掉这条脚本，立刻换一种完全不同的做法","correct":false},{"id":"c","text":"先修好脚本再继续，不要绕开它","correct":true},{"id":"d","text":"把报错信息删掉，当作没发生过","correct":false}],"explain":"脚本报错时，先把脚本修好再继续，禁止绕开。修好以后，下次就不用再踩同一个坑。","source":{"skill":"脚本工具箱","quote":"脚本跑出错时，先修好脚本再继续，别绕开它。"}},{"id":"q11","level":3,"level_name":"检查与纠错","situation":"你把一份材料手工整理了一遍，结果仍然又乱又错。有人建议先写成自动脚本，天天去跑。你怎么看？","options":[{"id":"a","text":"先自动化，跑起来再慢慢改","correct":false},{"id":"b","text":"手工做出来还是烂结果的流程，不要先自动化，先手动做好","correct":true},{"id":"c","text":"自动化可以掩盖错误，尽管去做","correct":false},{"id":"d","text":"先交给更多帮手一起自动跑，加快速度","correct":false}],"explain":"流程本身还做不好，先自动化只会放大问题、白烧用量。要先手动做出合格的结果，再考虑自动。","source":{"skill":"纠正变检查","quote":"手动做出来还是烂结果的流程，不要先自动化，那只会放大问题、白烧用量。先手动做好。"}},{"id":"q12","level":3,"level_name":"检查与纠错","situation":"你想把「故事是不是真的、引文出处对不对」做成全自动流程，不再人工查。可以吗？","options":[{"id":"a","text":"可以，自动了一定更准","correct":false},{"id":"b","text":"先问结果能不能验证。有评分点、测试或格式的才可以全自动；故事真假、引文出处这类难验证的，要保留查证或人工确认","correct":true},{"id":"c","text":"只要写进技能说明，就可以全自动","correct":false},{"id":"d","text":"一律必须人工，任何事都不能自动","correct":false}],"explain":"能验证的结果才适合全自动。故事真假、引文出处这类难验证的事项，仍要保留查证或人工确认。","source":{"skill":"纠正变检查","quote":"先问结果能不能验证。能验证的（有评分点、有测试、有格式），才可以全自动。难验证的（故事真假、引文出处），要保留查证或人工确认。"}},{"id":"q13","level":3,"level_name":"检查与纠错","situation":"你一次派出几个帮手，分头去查同一件事。收回结果时，怎样才算数？","options":[{"id":"a","text":"听起来合理的结论就可以用","correct":false},{"id":"b","text":"采用说得最肯定的那一份","correct":false},{"id":"c","text":"每人必须附上证据（命令输出、链接、截图路径），最后汇总成一份报告；没有证据的结论不算数","correct":true},{"id":"d","text":"只看最先交回来的那一份","correct":false}],"explain":"分头去查时，每人都要附上证据，最后汇总成一份报告。没有证据的结论，不能当成查过了。","source":{"skill":"纠正变检查","quote":"一次派几个帮手分头查时，每人必须附证据（命令输出、链接、截图路径），最后汇总成一份报告。没有证据的结论不算数。"}},{"id":"q14","level":3,"level_name":"检查与纠错","situation":"你写了一个新的检查工具，准备替换正在用的旧工具。对照之后发现新版并没有更好。怎么办？","options":[{"id":"a","text":"新的总比旧的好，直接换上","correct":false},{"id":"b","text":"新版不比旧版好就不换","correct":true},{"id":"c","text":"先装到用户电脑上看看反应","correct":false},{"id":"d","text":"把新旧混用，出问题再说","correct":false}],"explain":"替换旧工具前，要用同一批真实输入对照新旧两版。新版不比旧版好，就不要换。即使用户以后同意安装，也要在那台电脑上用同一套考题再跑一次。","source":{"skill":"工具先验证再安装","quote":"新版不比旧版好就不换。"}},{"id":"q15","level":3,"level_name":"检查与纠错","situation":"最近连续几次交成品都很顺利。这次你想跳过检查，并顺手加上一些计划外的小功能。对吗？","options":[{"id":"a","text":"顺利时可以跳过检查，节省时间","correct":false},{"id":"b","text":"可以顺手扩大范围，反正一直成功","correct":false},{"id":"c","text":"连续顺利时也照标准验收，不跳过检查，不顺手扩大范围，全部通过后再交","correct":true},{"id":"d","text":"只检查新加的功能，原来的部分不用再看","correct":false}],"explain":"越是顺利，越要按原标准验收，不要跳过检查，也不要趁机扩大范围。全部通过后再交给用户。","source":{"skill":"交前验收","quote":"连续顺利时也照标准验收，不跳检查、不顺手扩大范围（泰·九三）。全部通过后再交给用户。"}},{"id":"q16","level":4,"level_name":"学习与沉淀","situation":"一项日常任务刚做完。按规矩，这次交付还要附上什么？","options":[{"id":"a","text":"什么都不用附，下次再说","correct":false},{"id":"b","text":"必须交出至少一项：新脚本、对已有脚本或技能的改进，或一张知识卡；确实没有，就用一句话说明原因","correct":true},{"id":"c","text":"写一篇很长的复盘报告","correct":false},{"id":"d","text":"把这次用过的全部对话都存成核心记忆","correct":false}],"explain":"每次任务后都要留下可复用的东西：新脚本、改进，或一张知识卡。确实没有可留的，就在交付时用一句话说明原因。","source":{"skill":"复利学习","quote":"必须交出至少一项：新脚本、对已有脚本或技能的改进，或者一张知识卡（脚本照「脚本工具箱」存，卡片照「知识卡片库」存）；确实没有，就在交付时用一句话说明原因。"}},{"id":"q17","level":4,"level_name":"学习与沉淀","situation":"核心记忆里已经有 23 条，你还想再加一条新的长期偏好。应该怎么处理？","options":[{"id":"a","text":"尽管加，记得越多越好","correct":false},{"id":"b","text":"核心记忆超过 20 条就合并或降级到档案，保持上限","correct":true},{"id":"c","text":"把全部历史一次塞进当前对话，免得漏掉","correct":false},{"id":"d","text":"删掉所有旧记忆，只留这一条新的","correct":false}],"explain":"核心记忆有硬上限：超过 20 条就要合并，或把不常用的降到档案里。每天都要用的长期事实才放在核心记忆。","source":{"skill":"分层记忆管家","quote":"硬上限：核心记忆超过 20 条就合并或降级到档案。"}},{"id":"q18","level":4,"level_name":"学习与沉淀","situation":"准备训练新模型时，小规模试跑发现「拒答」这一类比上一版掉了分。下一步？","options":[{"id":"a","text":"不管，先做完整训练再说","correct":false},{"id":"b","text":"任何一类掉分就停，不做完整训练","correct":true},{"id":"c","text":"把考题改简单一点再训","correct":false},{"id":"d","text":"只看总分，一类掉分没有关系","correct":false}],"explain":"数据过关时，小跑约 100 步后要和上一版逐类对比。任何一类掉分就停下，不能做完整训练。","source":{"skill":"训练数据过关","quote":"任何一类掉分就停，不做完整训练。"}},{"id":"q19","level":4,"level_name":"学习与沉淀","situation":"为了省用量，有人建议连验收、查证和对照一并跳过。这样对吗？","options":[{"id":"a","text":"对，省用量就是少做检查","correct":false},{"id":"b","text":"不对。该花的验收、查证和对照不要省；不该花的探索和重复劳动才省","correct":true},{"id":"c","text":"所有步骤都要做得很铺张，什么都不能省","correct":false},{"id":"d","text":"只省验收，查证和对照照旧","correct":false}],"explain":"省用量要省在探索和重复劳动上。验收、查证、对照是该花的，不能为了省而省。","source":{"skill":"易经变技能","quote":"该花的验收、查证和对照不要省；不该花的探索和重复劳动才省"}},{"id":"q20","level":4,"level_name":"学习与沉淀","situation":"查到一条听起来很有用、但还没法确认的说法，要不要写成知识卡？","options":[{"id":"a","text":"先写成确定的事实，以后再改","correct":false},{"id":"b","text":"不确定的内容不写成卡，或者标明「未证实」","correct":true},{"id":"c","text":"写成卡，但不要标日期，免得过期","correct":false},{"id":"d","text":"只要网上有人说过，就可以当成事实","correct":false}],"explain":"知识卡只写查证过的内容。还不确定的，不要写成确定事实，要么先不写卡，要么标明「未证实」。","source":{"skill":"知识卡片库","quote":"不确定的内容不写成卡，或者标明“未证实”。"}}]}</script>
+  <script>
+  (function () {
+    const DATA = JSON.parse(document.getElementById("quest-data").textContent);
+    const QMAP = Object.fromEntries(DATA.questions.map(q => [q.id, q]));
+    const MAX_HP = DATA.max_hp || 5;
+    const HEAL_EVERY = DATA.combo_heal_every || 3;
+    const STORE = "skillQuest.v1";
+    const LABELS = ["甲", "乙", "丙", "丁"];
+
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const app = document.getElementById("app");
+
+    function emptyLevels() {
+      const o = {};
+      DATA.levels.forEach(lv => {
+        o[lv.id] = { stars: 0, mistakes: 0, completed: false };
+      });
+      return o;
+    }
+
+    let state = {
+      screen: "home",
+      hp: MAX_HP,
+      combo: 0,
+      maxCombo: 0,
+      level: 1,
+      queue: [],
+      seenInLevel: 0,
+      mistakes: 0,
+      currentId: null,
+      shuffled: [],
+      last: null,
+      healed: false,
+      levels: emptyLevels(),
+    };
+
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+    }
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || !s.levels) return false;
+        state = Object.assign(state, s);
+        return true;
+      } catch (e) { return false; }
+    }
+    function resetAll() {
+      state = {
+        screen: "home", hp: MAX_HP, combo: 0, maxCombo: 0,
+        level: 1, queue: [], seenInLevel: 0, mistakes: 0,
+        currentId: null, shuffled: [], last: null, healed: false,
+        levels: emptyLevels(),
+      };
+      save();
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startLevel(id, fresh) {
+      const lv = DATA.levels.find(l => l.id === id);
+      state.level = id;
+      state.queue = lv.question_ids.slice();
+      state.seenInLevel = 0;
+      state.mistakes = 0;
+      state.hp = MAX_HP;
+      state.currentId = null;
+      state.last = null;
+      if (fresh) {
+        /* keep best stars already stored */
+      }
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (!state.queue.length) {
+        finishLevel();
+        return;
+      }
+      state.currentId = state.queue[0];
+      state.shuffled = shuffle(QMAP[state.currentId].options);
+      state.screen = "question";
+      state.last = null;
+      state.healed = false;
+      save();
+      render();
+    }
+
+    function finishLevel() {
+      const stars = state.mistakes === 0 ? 3 : state.mistakes === 1 ? 2 : 1;
+      const rec = state.levels[state.level] || { stars: 0 };
+      rec.completed = true;
+      rec.mistakes = state.mistakes;
+      rec.stars = Math.max(rec.stars || 0, stars);
+      state.levels[state.level] = rec;
+      const last = DATA.levels[DATA.levels.length - 1].id;
+      state.screen = state.level >= last ? "alldone" : "levelend";
+      save();
+      render();
+    }
+
+    function answer(optId) {
+      const q = QMAP[state.currentId];
+      const chosen = q.options.find(o => o.id === optId);
+      const correct = !!(chosen && chosen.correct);
+      const right = q.options.find(o => o.correct);
+      state.last = {
+        correct,
+        chosenId: optId,
+        rightId: right.id,
+        rightText: right.text,
+        healed: false,
+      };
+      if (correct) {
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        if (state.combo % HEAL_EVERY === 0 && state.hp < MAX_HP) {
+          state.hp += 1;
+          state.last.healed = true;
+        }
+        state.queue = state.queue.filter(id => id !== state.currentId);
+      } else {
+        state.combo = 0;
+        state.hp = Math.max(0, state.hp - 1);
+        state.mistakes += 1;
+        // move current to the end
+        state.queue = state.queue.slice(1).concat([state.currentId]);
+      }
+      state.screen = "feedback";
+      save();
+      render();
+    }
+
+    function afterFeedback() {
+      if (!state.last.correct && state.hp <= 0) {
+        state.screen = "gameover";
+        save();
+        render();
+        return;
+      }
+      nextQuestion();
+    }
+
+    function heartsHtml() {
+      let s = "";
+      for (let i = 0; i < MAX_HP; i++) {
+        s += `<span class="heart ${i < state.hp ? "" : "off"}" aria-hidden="true">${i < state.hp ? "♥" : "♡"}</span>`;
+      }
+      return `<div class="hearts" data-testid="hp" data-hp="${state.hp}" aria-label="体力 ${state.hp}">${s}</div>`;
+    }
+    function comboHtml() {
+      const hot = state.combo >= 3 ? " hot" : "";
+      const vis = state.combo > 0 ? "" : ' style="visibility:hidden"';
+      return `<div class="combo${hot}" data-testid="combo" data-combo="${state.combo}"${vis}>连击 ×${state.combo}</div>`;
+    }
+    function topBar(extra) {
+      return `<header class="top">
+        <div class="brand">技能闯关${extra || ""}</div>
+        <div class="hud">${heartsHtml()}${comboHtml()}</div>
+      </header>`;
+    }
+    function starStr(n, max=3) {
+      let s = "";
+      for (let i = 1; i <= max; i++) s += `<span class="${i<=n?"":"off"}">★</span>`;
+      return `<span class="stars">${s}</span>`;
+    }
+    function btn(label, action, cls="btn", testid) {
+      return `<button type="button" class="${cls}" data-action="${action}" ${testid?`data-testid="${testid}"`:""}>${label}</button>`;
+    }
+
+    function renderHome() {
+      const hasProgress = Object.values(state.levels).some(l => l.stars || l.completed) || state.screen !== "home";
+      const rows = DATA.levels.map(lv => {
+        const rec = state.levels[lv.id] || {};
+        return `<div class="level-row">
+          <div><span class="num">第 ${lv.id} 关</span><span class="name">${lv.name}</span></div>
+          ${starStr(rec.stars || 0)}
+        </div>`;
+      }).join("");
+      const continueable = state.currentId && (state.screen === "question" || state.screen === "feedback" || state.screen === "gameover" || state.screen === "levelend");
+      app.innerHTML = `${topBar("")}
+        <section class="card hero">
+          <div class="seal">边玩边学</div>
+          <h1>技能闯关</h1>
+          <p class="sub">每道题都是真实小情境。答对过关，答错会看到正确做法和出处，这题还会再出现，直到你答对为止。</p>
+          <div class="levels">${rows}</div>
+          <div class="actions">
+            ${continueable ? btn("继续闯关", "continue", "btn", "continue-btn") : btn("开始闯关", "start", "btn", "start-btn")}
+            ${hasProgress || continueable ? btn("重新开始", "reset", "btn ghost", "reset-btn") : ""}
+          </div>
+          <p class="hint">共 4 关、20 题。进度会保存在这台设备上。</p>
+        </section>`;
+    }
+
+    function renderQuestion() {
+      const q = QMAP[state.currentId];
+      const lv = DATA.levels.find(l => l.id === state.level);
+      const total = lv.question_ids.length;
+      const done = total - state.queue.length;
+      const opts = state.shuffled.map((o, i) =>
+        `<button type="button" class="opt" data-action="answer" data-opt="${o.id}" data-testid="opt-${o.id}" data-correct="${o.correct?"1":"0"}">
+          <span class="tag">${LABELS[i]}</span>${escapeHtml(o.text)}
+        </button>`
+      ).join("");
+      app.innerHTML = `${topBar("")}
+        <section class="card" data-testid="question-card" data-qid="${q.id}">
+          <div class="meta">
+            <span>第 ${state.level} 关 · ${q.level_name}</span>
+            <span data-testid="progress">${done + 1} / ${total}</span>
+          </div>
+          <p class="situation">${escapeHtml(q.situation)}</p>
+          <div class="opts">${opts}</div>
+          <p class="hint">答错会再出现，直到答对为止。</p>
+        </section>`;
+    }
+
+    function renderFeedback() {
+      const q = QMAP[state.currentId];
+      const ok = state.last.correct;
+      const heal = state.last.healed ? `<p class="stat">连击 ${state.combo}，恢复 1 点体力。</p>` : "";
+      const wrongLine = ok ? "" : `<p class="explain">正确做法是：${escapeHtml(state.last.rightText)}</p>`;
+      app.innerHTML = `${topBar("")}
+        <section class="card" data-testid="feedback" data-correct="${ok?"1":"0"}">
+          <div class="banner ${ok?"good":"bad"}">${ok ? "答对了" : "答错了"}</div>
+          ${wrongLine}
+          <p class="explain">${escapeHtml(q.explain)}</p>
+          <div class="src">
+            <div class="skill">出处：${escapeHtml(q.source.skill)}</div>
+            <q>${escapeHtml(q.source.quote)}</q>
+          </div>
+          ${heal}
+          <div class="actions">${btn("继续", "after", "btn", "continue-btn")}</div>
+        </section>`;
+    }
+
+    function renderLevelEnd() {
+      const rec = state.levels[state.level];
+      const lv = DATA.levels.find(l => l.id === state.level);
+      app.innerHTML = `${topBar("")}
+        <section class="card hero">
+          <div class="seal">过关</div>
+          <h1>第 ${state.level} 关完成</h1>
+          <p class="sub">${lv.name}</p>
+          <div class="big-stars" data-testid="level-stars" data-stars="${rec.stars}">${starStr(rec.stars)}</div>
+          <p class="stat">本关失误 ${state.mistakes} 次 · 最高连击 ${state.maxCombo}</p>
+          <div class="actions">
+            ${btn("下一关", "next-level", "btn", "next-btn")}
+            ${btn("回首页", "home", "btn ghost", "home-btn")}
+          </div>
+        </section>`;
+    }
+
+    function renderOver() {
+      app.innerHTML = `${topBar("")}
+        <section class="card hero">
+          <div class="seal">暂停</div>
+          <h1>体力用尽</h1>
+          <p class="sub">本关需要重新挑战。答错的原因已经看过一遍，再试时会更容易记住。</p>
+          <div class="actions">
+            ${btn("再试本关", "retry", "btn", "retry-btn")}
+            ${btn("回首页", "home", "btn ghost")}
+          </div>
+        </section>`;
+    }
+
+    function renderAllDone() {
+      const totalStars = DATA.levels.reduce((s, lv) => s + ((state.levels[lv.id]||{}).stars||0), 0);
+      const rows = DATA.levels.map(lv => {
+        const rec = state.levels[lv.id] || {};
+        return `<div class="level-row"><div><span class="num">第 ${lv.id} 关</span><span class="name">${lv.name}</span></div>${starStr(rec.stars||0)}</div>`;
+      }).join("");
+      app.innerHTML = `${topBar("")}
+        <section class="card hero" data-testid="alldone">
+          <div class="seal">通关</div>
+          <h1>四关都过了</h1>
+          <p class="sub">这些规矩都来自已有的技能和教材，可以在之后的任务里接着用。</p>
+          <div class="big-stars">${starStr(totalStars, 12)}</div>
+          <p class="stat">共 ${totalStars} / 12 星 · 最高连击 ${state.maxCombo}</p>
+          <div class="levels">${rows}</div>
+          <div class="actions">
+            ${btn("再玩一次", "reset-play", "btn", "replay-btn")}
+            ${btn("回首页", "home", "btn ghost")}
+          </div>
+        </section>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    }
+
+    function render() {
+      const map = {
+        home: renderHome,
+        question: renderQuestion,
+        feedback: renderFeedback,
+        levelend: renderLevelEnd,
+        gameover: renderOver,
+        alldone: renderAllDone,
+      };
+      (map[state.screen] || renderHome)();
+    }
+
+    app.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-action]");
+      if (!t) return;
+      const act = t.getAttribute("data-action");
+      if (act === "start") startLevel(1, true);
+      else if (act === "continue") {
+        if (state.screen === "home") {
+          if (state.currentId && (state.queue && state.queue.length)) {
+            state.screen = "question";
+            if (!state.shuffled || !state.shuffled.length) state.shuffled = shuffle(QMAP[state.currentId].options);
+            save(); render();
+          } else {
+            const next = DATA.levels.find(lv => !state.levels[lv.id] || !state.levels[lv.id].completed);
+            startLevel(next ? next.id : 1, true);
+          }
+        } else render();
+      }
+      else if (act === "reset") { if (confirm("确定清空进度，从头开始吗？")) { resetAll(); render(); } }
+      else if (act === "reset-play") { resetAll(); startLevel(1, true); }
+      else if (act === "answer") answer(t.getAttribute("data-opt"));
+      else if (act === "after") afterFeedback();
+      else if (act === "next-level") startLevel(state.level + 1, true);
+      else if (act === "retry") startLevel(state.level, true);
+      else if (act === "home") { state.screen = "home"; save(); render(); }
+    });
+
+    window.__SQ = {
+      getState: () => JSON.parse(JSON.stringify(state)),
+      getQuestion: () => QMAP[state.currentId],
+      answerCorrect() {
+        const q = QMAP[state.currentId];
+        const r = q.options.find(o => o.correct);
+        answer(r.id);
+      },
+      answerWrong() {
+        const q = QMAP[state.currentId];
+        const w = q.options.find(o => !o.correct);
+        answer(w.id);
+      },
+      startLevel, resetAll, DATA, MAX_HP, STORE,
+    };
+
+    load();
+    if (!["home","question","feedback","levelend","gameover","alldone"].includes(state.screen)) {
+      state.screen = "home";
+    }
+    render();
+  })();
+  </script>
+</body>
+</html>
